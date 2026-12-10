@@ -19,8 +19,8 @@ class TestExamples:
         assert result == 125
 
     def test_fibonacci(self, setup, examples_dir):
-        result = Interpreter.interpret_file(examples_dir / "fibonacci.word", init=[])
-        assert result == 55
+        result = Interpreter.interpret_file(examples_dir / "fibonacci.word", init=[15])
+        assert result == 610
 
     def test_loop(self, setup, examples_dir):
         result = Interpreter.interpret_file(examples_dir / "loop.word", init=[])

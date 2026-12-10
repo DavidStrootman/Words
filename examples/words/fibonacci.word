@@ -24,14 +24,6 @@
     THEN
   RETURN 1 |
 
-3 FIBONACCI
-__PRINT__
-
-4 FIBONACCI
-__PRINT__
-
-5 FIBONACCI
-__PRINT__
-
-10 FIBONACCI
+# This script requires an initial value on the stack as an input.
+FIBONACCI
 __PRINT__
