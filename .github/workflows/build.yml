@@ -29,3 +29,5 @@ jobs:
       run: uv sync --locked
     - name: Lint with ruff
       run: uv run ruff check --output-format=github .
+    - name: Test
+      run: uv run pytest
