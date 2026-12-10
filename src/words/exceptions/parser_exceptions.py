@@ -1,4 +1,4 @@
-from words.helper.Debuggable import Debuggable
+from words.helper.debuggable import Debuggable
 
 
 class StackSizeException(RuntimeError):

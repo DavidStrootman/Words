@@ -3,9 +3,9 @@ from typing import Iterator, Type, Any
 
 from words.exceptions.lexer_exceptions import UnexpectedTokenError, UnexpectedTokenTypeError, \
     IncorrectReturnCountError, InvalidTokenError, MissingTokenError, NoReturnTokenError
-from words.helper.Debuggable import Debuggable
-from words.helper.PrintableABC import PrintableABC
-from words.helper.TokenTypeEnum import TokenTypeEnum
+from words.helper.debuggable import Debuggable
+from words.helper.printable_abc import PrintableABC
+from words.helper.token_type_enum import TokenTypeEnum
 from words.lexer.lex_util import Word
 from words.token_types.parser_token import ParserToken, DictionaryOperatorParserToken, BooleanOperatorParserToken, \
     ArithmeticOperatorParserToken, BooleanParserToken, MacroParserToken, NumberParserToken, FunctionParserToken, \

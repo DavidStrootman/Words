@@ -3,8 +3,8 @@ from typing import Any
 
 from words.exceptions.parser_exceptions import StackSizeException, InvalidPredicateException, \
     UndefinedIdentifierException, IdentifierPreviouslyDefinedException
-from words.helper.Debuggable import Debuggable
-from words.helper.PrintableABC import PrintableABC
+from words.helper.debuggable import Debuggable
+from words.helper.printable_abc import PrintableABC
 from words.interpreter.interpret_util import exhaustive_interpret_tokens
 from words.lexer.lex_util import DebugData
 

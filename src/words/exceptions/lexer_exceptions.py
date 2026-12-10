@@ -1,5 +1,5 @@
-from words.helper.Debuggable import Debuggable
-from words.helper.TokenTypeEnum import TokenTypeEnum
+from words.helper.debuggable import Debuggable
+from words.helper.token_type_enum import TokenTypeEnum
 from typing import Type, Union
 
 
