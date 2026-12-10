@@ -1,6 +1,6 @@
 from typing import Iterator, List
 
-from words.interpreter.interpret_util import execute_program, _return_value_or_none, exhaustive_interpret_tokens
+from words.interpreter.interpret_util import execute_program, optional_return_value, exhaustive_interpret_tokens
 from words.lexer.lex import Lexer
 from words.parser.parse import Parser
 from words.token_types.lexer_token import LexerToken
@@ -16,10 +16,10 @@ class TestInterpretUtil:
         assert execute_program(program, init=[]) == 921
 
     def test_return_value_or_none_value(self):
-        assert _return_value_or_none(([20], {})) == 20
+        assert optional_return_value(([20], {})) == 20
 
     def test_return_value_or_none_none(self):
-        assert not _return_value_or_none(([], {}))
+        assert not optional_return_value(([], {}))
 
     def test_exhaustive_interpret_tokens(self):
         tokens: List[ParserToken] = Parser.parse(Lexer.lex_from_string("52 +")).tokens

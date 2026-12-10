@@ -1,7 +1,7 @@
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Tuple, Any
 
 
-def execute_program(program: "Program", init: List) -> Optional[any]:  # noqa: F821
+def execute_program(program: "Program", init: List) -> Any | None:  # noqa: F821
     """
     Execute a program.
 
@@ -14,10 +14,10 @@ def execute_program(program: "Program", init: List) -> Optional[any]:  # noqa: F
     dictionary = dict()
     result: Tuple[List, Dict] = exhaustive_interpret_tokens(program.tokens, global_stack, dictionary)
 
-    return _return_value_or_none(result)
+    return optional_return_value(result)
 
 
-def _return_value_or_none(result: Tuple[List, Dict]) -> Optional[any]:
+def optional_return_value(result: Tuple[List, Dict]) -> Any | None:
     """
     Returns the value from result, or None if it has no return value
     :param result: the result of an Interpreted program.

@@ -5,7 +5,7 @@ import uuid
 from words.compiler.compile_util import M0Util as m0
 from words.lexer.lex import Lexer
 from words.parser.parse import Parser
-from words.parser.parse_util import Program
+from words.parser.program import Program
 from words.token_types.lexer_token import LexerToken
 from words.token_types.parser_token import ParserToken, VariableParserToken, FunctionParserToken, NumberParserToken, \
     IdentParserToken, MacroParserToken, BooleanOperatorParserToken, IfParserToken, ReturnParserToken, \
@@ -30,7 +30,7 @@ class Compiler:
         selected_target = target.lower()
 
         if selected_target not in platform_compilers:
-            raise NotImplementedError(f"{target:} not supported")
+            raise NotImplementedError(f"{target} not supported")
 
         return platform_compilers[selected_target](ast)
 
@@ -69,21 +69,6 @@ class M0Compiler:
         """
         return ".cpu cortex-m0\n.align 2\n.text\n"
 
-    @staticmethod
-    def _compile_bss_segment(ast: Program) -> str:
-        """
-        Compile the M0 Bss segment.
-        :param ast: The ast to compile from
-        :return: The compiled Bss segment.
-        """
-        bytes_to_reserve = len(Compiler.find_token_in_ast(ast.tokens, VariableParserToken))
-
-        bss_segment = (
-            ".bss \n"
-            ".byte " + ",".join(["0" for byte in range(bytes_to_reserve)]) + "\n"
-                                                                             ".byte 0")
-
-        return bss_segment
 
     @staticmethod
     def _compile_function_token(function_token: FunctionParserToken) -> str:
