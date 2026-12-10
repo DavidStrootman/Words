@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Iterator, Type, Union
+from typing import Iterator, Type
 
 from words.exceptions.lexer_exceptions import UnexpectedTokenError, UnexpectedTokenTypeError, \
     IncorrectReturnCountError, InvalidTokenError, MissingTokenError, NoReturnTokenError
@@ -7,11 +7,46 @@ from words.helper.Debuggable import Debuggable
 from words.helper.PrintableABC import PrintableABC
 from words.helper.TokenTypeEnum import TokenTypeEnum
 from words.lexer.lex_util import Word
-from words.parser.parse_util import eat_until, eat_until_discarding
 from words.token_types.parser_token import ParserToken, DictionaryOperatorParserToken, BooleanOperatorParserToken, \
     ArithmeticOperatorParserToken, BooleanParserToken, MacroParserToken, NumberParserToken, FunctionParserToken, \
     ReturnParserToken, ValueParserToken, VariableParserToken, IdentParserToken, IfParserToken, WhileParserToken, \
     CopyParserToken
+
+
+class ParseUtil:
+    @staticmethod
+    def eat_until(tokens: Iterator["LexerToken"], limit_types: list[TokenTypeEnum]) -> list[
+        "LexerToken" | ParserToken]:  # noqa: F821, E501
+        """
+        Parse tokens until the next token matches the limit_type, leaving the last token unparsed.
+
+        :param tokens: The tokens to parse.
+        :param limit_types: The types of tokens to stop parsing at.
+        :return: List of parser tokens and an unparsed lexer token at the end.
+        """
+        token: "LexerToken" = next(tokens)
+        if token.value in limit_types:
+            return [token]
+        parsed_token = token.parse(tokens)
+        return [parsed_token] + ParseUtil.eat_until(tokens, limit_types)
+
+    @staticmethod
+    def eat_until_discarding(tokens: Iterator["LexerToken"], limit_types: list[TokenTypeEnum]) -> list[
+        ParserToken]:  # noqa: F821, E501
+        """
+        Parse tokens until the next token matches the limit_type, discarding the last token.
+
+        :param tokens: The tokens to parse.
+        :param limit_types: The types of tokens to stop parsing at.
+        :return: List of parser tokens.
+        """
+        token = next(tokens)
+
+        if token.value in limit_types:
+            return []
+
+        parsed_token = token.parse(tokens)
+        return [parsed_token] + ParseUtil.eat_until_discarding(tokens, limit_types)
 
 
 class LexerToken(Debuggable, PrintableABC):
@@ -86,7 +121,7 @@ class DelimLexerToken(LexerToken):
         PAREN_OPEN = "("
         PAREN_CLOSE = ")"
 
-    def parse(self, tokens: Iterator["LexerToken"]) -> None:
+    def parse(self, tokens: Iterator["LexerToken"]) -> ParserToken:
         """
         Delimiter lexer tokens cannot be parsed by themselves. They are parsed by the preceding function token.
 
@@ -141,9 +176,10 @@ class KeywordLexerToken(LexerToken):
             return f"\"{self.value.value}\" at line {self.debug_data}"
         return super().debug_str()
 
-    def parse(self, tokens: Iterator["LexerToken"]) -> Union[  # noqa: C901
-        WhileParserToken, IfParserToken, VariableParserToken,
-        ValueParserToken, ReturnParserToken, FunctionParserToken]:
+    def parse(  # noqa: C901
+            self,
+            tokens: Iterator["LexerToken"],
+    ) -> WhileParserToken | IfParserToken | VariableParserToken | ValueParserToken | ReturnParserToken | FunctionParserToken | CopyParserToken:
         """
         Parse the lexer token into a parser token.
         :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
@@ -151,11 +187,11 @@ class KeywordLexerToken(LexerToken):
         :return: A parser token
         """
         if self.value == self.Types.BEGIN:
-            predicate = eat_until(tokens, [self.Types.WHILE])
+            predicate = ParseUtil.eat_until(tokens, [self.Types.WHILE])
             if len(predicate) == 1:
                 raise MissingTokenError(self, "Any Token")
             predicate_without_last_item = predicate[:-1]
-            body = eat_until_discarding(tokens, [self.Types.REPEAT])
+            body = ParseUtil.eat_until_discarding(tokens, [self.Types.REPEAT])
             if not body:
                 raise MissingTokenError(self, "any token")
             return WhileParserToken(self.debug_data, predicate_without_last_item, body)
@@ -168,13 +204,13 @@ class KeywordLexerToken(LexerToken):
 
         if self.value == self.Types.IF:
             try:
-                if_body = eat_until(tokens, [self.Types.ELSE, self.Types.THEN])
+                if_body = ParseUtil.eat_until(tokens, [self.Types.ELSE, self.Types.THEN])
             except StopIteration:
                 raise MissingTokenError(self, self.Types.THEN.value)
             if if_body[-1].value == self.Types.ELSE:
                 if_body = if_body[:-1]  # Discard ELSE token
                 try:
-                    else_body = eat_until_discarding(tokens, [self.Types.THEN])
+                    else_body = ParseUtil.eat_until_discarding(tokens, [self.Types.THEN])
                 except StopIteration:
                     raise MissingTokenError(self, self.Types.THEN.value)
             else:
@@ -226,12 +262,12 @@ class KeywordLexerToken(LexerToken):
             LexerToken.assert_type(paren_open, DelimLexerToken.Types.PAREN_OPEN)
 
             try:
-                parameters = eat_until_discarding(tokens, [DelimLexerToken.Types.PAREN_CLOSE])
+                parameters = ParseUtil.eat_until_discarding(tokens, [DelimLexerToken.Types.PAREN_CLOSE])
             except StopIteration:
                 raise MissingTokenError(self, DelimLexerToken.Types.PAREN_CLOSE.value)
 
             try:
-                body = eat_until_discarding(tokens, [KeywordLexerToken.Types.FUNCTION])
+                body = ParseUtil.eat_until_discarding(tokens, [KeywordLexerToken.Types.FUNCTION])
                 if not any(isinstance(token, ReturnParserToken) for token in body):
                     raise NoReturnTokenError(self)
             except StopIteration:
@@ -273,7 +309,7 @@ class LiteralLexerToken(LexerToken):
             return f"{int(self.content):,}"
         return super().debug_str()
 
-    def parse(self, tokens: Iterator["LexerToken"]) -> Union[NumberParserToken, BooleanParserToken]:
+    def parse(self, tokens: Iterator["LexerToken"]) -> None | NumberParserToken | BooleanParserToken:
         """
         Parse the lexer token into a parser token.
         :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
@@ -322,8 +358,10 @@ class OpLexerToken(LexerToken):
         LESSER_EQ = "<="
         ASSIGNMENT = "ASSIGN"
 
-    def parse(self, tokens: Iterator["LexerToken"]) -> Union[
-        ArithmeticOperatorParserToken, BooleanOperatorParserToken, DictionaryOperatorParserToken]:
+    def parse(
+            self,
+            tokens: Iterator["LexerToken"],
+    ) -> ArithmeticOperatorParserToken | BooleanOperatorParserToken | DictionaryOperatorParserToken:
         """
         Parse the lexer token into a parser token.
         :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
@@ -344,3 +382,4 @@ class OpLexerToken(LexerToken):
 
             LexerToken.assert_kind_of(targeted_variable, IdentLexerToken)
             return DictionaryOperatorParserToken(self.debug_data, self.value.value, targeted_variable.value)
+        raise NotImplementedError()

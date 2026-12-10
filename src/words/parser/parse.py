@@ -1,7 +1,7 @@
-from typing import Iterator, List
+from typing import Iterator
 from words.helper.trace import trace
 from words.token_types.lexer_token import LexerToken
-from words.parser.parse_util import Program
+from words.parser.program import Program
 
 
 class Parser:
@@ -25,7 +25,7 @@ class Parser:
 
     @staticmethod
     @trace(["tokens"])
-    def _parse_exhaustive(tokens: Iterator[LexerToken]) -> List["ParserToken"]:  # noqa: F821
+    def _parse_exhaustive(tokens: Iterator[LexerToken]) -> list["ParserToken"]:  # noqa: F821
         """
         parse parser tokens from iterator until it is empty.
 
