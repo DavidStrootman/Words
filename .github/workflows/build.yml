@@ -44,7 +44,7 @@ jobs:
         #         directory:
         # Flag upload to group coverage metrics (e.g. unittests | integration | ui,chrome)
         #         flags:
-        # Specify whether or not CI build should fail if Codecov runs into an error during upload
+        # Specify whether CI build should fail if Codecov runs into an error during upload
         fail_ci_if_error: True
         # Comma-separated list, see the README for options and their usage
         #         functionalities:

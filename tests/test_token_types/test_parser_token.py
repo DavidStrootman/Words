@@ -286,7 +286,7 @@ class TestIdentParserToken:
 
 class TestReturnParserToken:
     def test_execute_positive(self):
-        """Test the correct amount of values are returned onto the stack."""
+        """Test the correct amount of values is returned onto the stack."""
         # Fixture
         values_on_stack_in_function = _execute_from_string(
             "1512 125 92"
@@ -324,12 +324,12 @@ class TestReturnParserToken:
          this is equivalent to having no RETURN statement.
         """
         # Fixture
-        values_on_stack_in_funcion = _execute_from_string(
+        values_on_stack_in_function = _execute_from_string(
             "9829 929"
         )
         # Assert no value is returned
         return_token = ReturnParserToken(DebugData(0), 0)
-        result = return_token.execute(*values_on_stack_in_funcion)
+        result = return_token.execute(*values_on_stack_in_function)
         assert not result[0]
 
 
@@ -385,7 +385,7 @@ class TestFunctionParserToken:
         assert function.visit([1, 2, 3, 4], {})[0] == [1]
 
     def test_setup_parameters_positive(self):
-        """Assert parameters are setup correctly."""
+        """Assert parameters are set up correctly."""
         # Fixture
         function = _parse_from_string(
             "| FNC ( VALUE X VALUE Y ) RETURN 0 |"

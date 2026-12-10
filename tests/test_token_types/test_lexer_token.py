@@ -102,10 +102,10 @@ class TestKeywordLexerToken:
 
     def test_parse_out_of_place_while_statement_tokens(self):
         """Parts of a while statement cannot be parsed on their own, and must be parsed by preceding tokens."""
-        # Parsing an out of place WHILE token
+        # Parsing an out-of-place WHILE token
         _assert_token_parse_raises(KeywordLexerToken(Word("WHILE", DebugData(0))), iter([]), InvalidTokenError)
 
-        # Parsing an out of place REPEAT token
+        # Parsing an out-of-place REPEAT token
         _assert_token_parse_raises(KeywordLexerToken(Word("REPEAT", DebugData(0))), iter([]), InvalidTokenError)
 
     def test_parse_while_statement_empty_body(self):

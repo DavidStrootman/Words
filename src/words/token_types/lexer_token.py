@@ -69,7 +69,7 @@ class LexerToken(Debuggable, PrintableABC):
     def parse(self, tokens: Iterator["LexerToken"]) -> ParserToken:
         """
         Parse the lexer token into a parser token.
-        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
+        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
         type.
         :return: A parser token
         """
@@ -125,7 +125,7 @@ class DelimLexerToken(LexerToken):
         """
         Delimiter lexer tokens cannot be parsed by themselves. They are parsed by the preceding function token.
 
-        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
+        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
          type.
         :return: None
         """
@@ -144,7 +144,7 @@ class IdentLexerToken(LexerToken):
     def parse(self, tokens: Iterator["LexerToken"]) -> IdentParserToken:
         """
         Parse the lexer token into a parser token.
-        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
+        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
         type.
         :return: Identifier parser token.
         """
@@ -312,7 +312,7 @@ class LiteralLexerToken(LexerToken):
     def parse(self, tokens: Iterator["LexerToken"]) -> None | NumberParserToken | BooleanParserToken:
         """
         Parse the lexer token into a parser token.
-        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
+        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
         type.
         :return: Either a number parser token or a boolean parser token based on the type of lexer token.
         """
@@ -364,7 +364,7 @@ class OpLexerToken(LexerToken):
     ) -> ArithmeticOperatorParserToken | BooleanOperatorParserToken | DictionaryOperatorParserToken:
         """
         Parse the lexer token into a parser token.
-        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on it's
+        :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
         type.
         :return: One of the three operator parser token types:
         ArithmeticOperatorParserToken, BooleanOperatorParserToken or DictionaryOperatorParserToken,
