@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 from typing import List, Optional, Tuple
 
 from words.exceptions.parser_exceptions import StackSizeException, InvalidPredicateException, \
@@ -32,7 +32,7 @@ class ParserToken(Debuggable, PrintableABC):
         return f"\"{self}\" at line {self.debug_data}"
 
 
-class DictionaryToken:
+class DictionaryToken(ABC):
     """A visitable token that is stored in the dictionary."""
 
     class RemovedDictionaryToken:

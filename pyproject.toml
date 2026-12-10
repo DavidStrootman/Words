@@ -6,7 +6,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "D. Strootman" }]
-requires-python = ">=3.9"
+requires-python = ">=3.14"
 dependencies = []
 
 [project.optional-dependencies]
@@ -21,7 +21,7 @@ Documentation = "https://davidstrootman.github.io/Words/_build/html/index.html"
 dev = [
     "pytest",
     "coverage",
-    "flake8",
+    "ruff>=0.17.6",
 ]
 docs = [
     "sphinx",
@@ -30,6 +30,14 @@ docs = [
 
 [tool.uv]
 default-groups = ["dev", "docs"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["python", "docs/_build"]
+
+[tool.ruff.lint]
+# pycodestyle errors/warnings and pyflakes: the same rule families flake8 checked.
+select = ["E", "F", "W"]
 
 [build-system]
 requires = ["uv_build>=0.9.18,<0.10.0"]

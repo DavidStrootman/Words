@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.14"]
 
     steps:
     - uses: actions/checkout@v4
@@ -27,12 +27,8 @@ jobs:
         enable-cache: true
     - name: Install dependencies
       run: uv sync --locked
-    - name: Lint with flake8
-      run: |
-        # stop the build if there are Python syntax errors or undefined names
-        uv run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-        uv run flake8 . --count --max-complexity=10 --max-line-length=127 --statistics
+    - name: Lint with ruff
+      run: uv run ruff check --output-format=github .
     - name: coverage
       run: |
         uv run coverage run -m pytest

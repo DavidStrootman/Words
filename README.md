@@ -22,7 +22,7 @@ words is managed with [uv](https://docs.astral.sh/uv/). From the repository root
 uv sync
 ```
 
-This creates a `.venv` with words installed in editable mode, plus the dev (pytest, coverage, flake8) and docs
+This creates a `.venv` with words installed in editable mode, plus the dev (pytest, coverage, ruff) and docs
 (Sphinx) dependency groups. You can then run words using `uv run python -m words -h`.
 
 To compile and upload programs natively (`--native`), also install the PlatformIO extra: `uv sync --extra native`.
@@ -30,6 +30,7 @@ To compile and upload programs natively (`--native`), also install the PlatformI
 Other useful commands:
 
 - Run the tests: `uv run pytest`
+- Lint: `uv run ruff check .`
 - Build the docs: `uv run make -C docs html`
 - Build a wheel/sdist: `uv build`
 
