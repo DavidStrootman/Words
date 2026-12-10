@@ -1,1 +1,1 @@
-"""This module provides an interpreter for parsed Words tokens."""
+"""This module provides an interpreter for parsed words tokens."""

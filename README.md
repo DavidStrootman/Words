@@ -1,33 +1,46 @@
-# Words
+# words
 
 [![Build](https://github.com/DavidStrootman/Words/actions/workflows/build.yml/badge.svg)](https://github.com/DavidStrootman/Words/actions/workflows/build.yml)
 [![codecov](https://codecov.io/gh/DavidStrootman/Words/branch/main/graph/badge.svg?token=H9ZX3DWZQA)](https://codecov.io/gh/DavidStrootman/Words)
 [![License](https://img.shields.io/github/license/davidstrootman/words)](https://github.com/DavidStrootman/Words/blob/main/LICENSE)
 
-Words programming language
+words programming language
 
-Contains my own programming language "Words".  
+Contains my own programming language "words".  
 Includes a lexer/parser, an interpreter in python and a compiler for Cortex-M
 
-## Words
+## words
 
 - Inspired by (the syntax of) Forth
 - Stack based (stack, dictionary, local stack)
 
 ## Installation
 
-Run `pip install -e .` from the Words/ directory to install words as a package.   
-You can then run words using `python -m words -h`.  
-If you want to remove the words package, simply run `pip uninstall words`.
+words is managed with [uv](https://docs.astral.sh/uv/). From the repository root, run:
+
+```shell
+uv sync
+```
+
+This creates a `.venv` with words installed in editable mode, plus the dev (pytest, coverage, flake8) and docs
+(Sphinx) dependency groups. You can then run words using `uv run python -m words -h`.
+
+To compile and upload programs natively (`--native`), also install the PlatformIO extra: `uv sync --extra native`.
+
+Other useful commands:
+
+- Run the tests: `uv run pytest`
+- Build the docs: `uv run make -C docs html`
+- Build a wheel/sdist: `uv build`
 
 ## Stack based
 
-Words is a stack based language. This means that it's operations are done using a stack machine. Words consists of two
+words is a stack based language. This means that it's operations are done using a stack machine. words consists of two
 main parts: the stack, and the dictionary. The stack is used to store values, while the dictionary holds variables or
 functions.  
-All Words code boils down to a few basic operations: changing the state of the stack by removing or adding values,
+All words code boils down to a few basic operations: changing the state of the stack by removing or adding values,
 creating new variables or changing their values.  
-One main way Words differs from Forth, is that variable retrieval is implicit, making it easier to use variables.
+One main way words differs from Forth, is that variable retrieval is implicit, making it easier to use variables.
 
 ## Syntax
 
@@ -35,7 +48,7 @@ All parts of the syntax must be separated with whitespace. There is no limit on 
 
 ### Operators
 
-Words has three types of operators:
+words has three types of operators:
 
 ##### Arithmetic Operators
 
@@ -89,7 +102,7 @@ ASSIGN X    # Assign 5 to X, removing it from the stack
 
 ### Functions
 
-Functions in Words behave like in most languages. They are first defined, and can be called later. Function syntax is as
+Functions in words behave like in most languages. They are first defined, and can be called later. Function syntax is as
 follows:
 
 ```text
@@ -106,7 +119,7 @@ RETURN              # Return statement
 |                   # End of function declaration, another pipe
 ```
 
-While this is completely valid Words code, it might be more readable to not spread it out so much:
+While this is completely valid words code, it might be more readable to not spread it out so much:
 
 ```text
 | SOME_FUNC ( VALUE X VALUE Y ) 
@@ -118,7 +131,7 @@ RETURN 1 |
 
 ### Loops
 
-Words supports while loops. While are defined using three keywords:
+words supports while loops. While are defined using three keywords:
 
 #### BEGIN
 
@@ -143,7 +156,7 @@ REPEAT
 
 ### Conditionals (if else)
 
-Conditionals in Words are built up of three keywords: IF, ELSE and THEN. The IF requires a boolean value to be on top of
+Conditionals in words are built up of three keywords: IF, ELSE and THEN. The IF requires a boolean value to be on top of
 the stack. If the value on top of the stack is True, the block of code following IF is run. If a ELSE block is given and
 the result is false, the else block is called. After running either of the blocks, the code continues after the THEN
 keyword.
@@ -165,7 +178,7 @@ global and local variables are defined using the `VARIABLE` keyword:
 VARIABLE count
 ```
 
-Words uses one dictionary for all variables, both local and global. Shadowing is not allowed, and all variables in
+words uses one dictionary for all variables, both local and global. Shadowing is not allowed, and all variables in
 functions that are not defined in the local scope must be passed as parameters using the `VALUE` keyword. Using a global
 variable in a local scope will cause a compile error.
 

@@ -8,7 +8,7 @@ from words.token_types.lexer_token import LexerToken
 
 
 class Interpreter:
-    """The Interpreter class is used to for interpreting a Words program."""
+    """The Interpreter class is used to for interpreting a words program."""
 
     @staticmethod
     def interpret(program: Program, init: List) -> Optional[any]:

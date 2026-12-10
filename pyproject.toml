@@ -1,0 +1,36 @@
+[project]
+name = "words"
+version = "1.0.0"
+description = "words: a Forth-inspired, stack-based programming language with an interpreter and a Cortex-M compiler."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "D. Strootman" }]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+# Needed only for `python -m words --native ...`, which builds and uploads via PlatformIO.
+native = ["platformio"]
+
+[project.urls]
+Repository = "https://github.com/DavidStrootman/Words"
+Documentation = "https://davidstrootman.github.io/Words/_build/html/index.html"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "coverage",
+    "flake8",
+]
+docs = [
+    "sphinx",
+    "sphinx-rtd-theme",
+]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"

@@ -238,7 +238,7 @@ class VariableParserToken(ParserToken, DictionaryToken):
 
 class ValueParserToken(ParserToken):
     """
-    The value parser token represents a function parameter, which is called a value in Words.
+    The value parser token represents a function parameter, which is called a value in words.
     """
 
     def __init__(self, debug_data: DebugData, value: str):

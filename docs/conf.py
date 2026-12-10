@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.abspath(".."))
 
 # -- Project information -----------------------------------------------------
 
-project = 'Words'
+project = 'words'
 copyright = '2021, D. Strootman'
 author = 'D. Strootman'
 

@@ -1,1 +1,1 @@
-"""The Words programming language"""
+"""The words programming language"""

@@ -9,7 +9,7 @@ from words.compiler.compile import Compiler
 from words.interpreter.interpret import Interpreter
 
 if __name__ == '__main__':
-    argument_parser = argparse.ArgumentParser(description="Words programming language.")
+    argument_parser = argparse.ArgumentParser(description="words programming language.")
     argument_parser.add_argument("input_file", help="Path to the input file.", type=Path)
     argument_parser.add_argument("--native", metavar="N", nargs="?", choices=["Cortex-M0"],
                                  help="If provided, will compile the program to run natively on target.")

@@ -1,4 +1,4 @@
-Welcome to Words's documentation!
+Welcome to words's documentation!
 =================================
 .. automodule:: src
     :members:
