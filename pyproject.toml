@@ -20,7 +20,6 @@ Documentation = "https://davidstrootman.github.io/Words/_build/html/index.html"
 [dependency-groups]
 dev = [
     "pytest",
-    "coverage",
     "ruff>=0.17.6",
 ]
 docs = [
