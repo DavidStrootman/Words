@@ -1,5 +1,5 @@
 from abc import abstractmethod, ABC
-from typing import List, Optional, Tuple
+from typing import Any
 
 from words.exceptions.parser_exceptions import StackSizeException, InvalidPredicateException, \
     UndefinedIdentifierException, IdentifierPreviouslyDefinedException
@@ -18,7 +18,7 @@ class ParserToken(Debuggable, PrintableABC):
         self.debug_data = debug_data
 
     @abstractmethod
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the token to get the result.
 
@@ -39,14 +39,14 @@ class DictionaryToken(ABC):
         """Placeholder for tokens that are removed from the dictionary."""
 
     @abstractmethod
-    def visit(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def visit(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         The visit method is used for tokens that might have some other use after the initial execute. For example the
         function parser token is placed in the dictionary during execution, and run during visiting.
 
         :param stack: The stack used for visiting this token.
         :param dictionary: The dictionary used for visiting this token.
-        :return: The stack and dictionary after this token has been visited..
+        :return: The stack and dictionary after this token has been visited.
         """
 
 
@@ -59,7 +59,7 @@ class NumberParserToken(ParserToken):
         super().__init__(debug_data)
         self.value = value
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Executing a number parser token places its value on the stack.
 
@@ -83,7 +83,7 @@ class BooleanParserToken(ParserToken):
         if value == "False":
             self.value = False
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Executing a boolean parser token places its value on the stack.
 
@@ -108,7 +108,7 @@ class MacroParserToken(ParserToken):
         """A debug string is used for providing better error messages during both parsing and at runtime."""
         return f"\"{self.function_name}\" at line {self.debug_data}"
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the macro.
 
@@ -121,6 +121,7 @@ class MacroParserToken(ParserToken):
                 raise StackSizeException(token=self, expected_size=1, actual_size=0)
             print(stack[-1])
             return stack, dictionary
+        raise NotImplementedError()
 
 
 class WhileParserToken(ParserToken):
@@ -129,17 +130,17 @@ class WhileParserToken(ParserToken):
      should be executed as long as the predicate holds true.
     """
 
-    def __init__(self, debug_data: DebugData, predicate: List[ParserToken], statements: List[ParserToken]):
+    def __init__(self, debug_data: DebugData, predicate: list[ParserToken], statements: list[ParserToken]):
         super().__init__(debug_data)
 
-        self.predicate: List[ParserToken] = predicate
-        self.statements: List[ParserToken] = statements
+        self.predicate: list[ParserToken] = predicate
+        self.statements: list[ParserToken] = statements
 
     def debug_str(self) -> str:
         """A debug string is used for providing better error messages during both parsing and at runtime."""
         return f"\"WHILE\" token at line {self.debug_data}"
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Run the while loop as long as the predicate holds true.
 
@@ -159,22 +160,22 @@ class WhileParserToken(ParserToken):
 
 class IfParserToken(ParserToken):
     """
-    The if token represents an if statement, with an optional else statement.
+    The if-token represents an if statement, with an optional else statement.
     """
 
     def __init__(self, debug_data: DebugData,
-                 if_body: List[ParserToken],
-                 else_body: Optional[List[ParserToken]] = None):
+                 if_body: list[ParserToken],
+                 else_body: list[ParserToken] | None = None):
         super().__init__(debug_data)
 
-        self.if_body: List[ParserToken] = if_body
-        self.else_body: Optional[List[ParserToken]] = else_body
+        self.if_body: list[ParserToken] = if_body
+        self.else_body: list[ParserToken] | None = else_body
 
     def debug_str(self) -> str:
         """A debug string is used for providing better error messages during both parsing and at runtime."""
         return f"\"IF\" token at line {self.debug_data}"
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Either run the if or else body, based on the predicate.
 
@@ -187,7 +188,7 @@ class IfParserToken(ParserToken):
         predicate = stack[-1]
         if not isinstance(predicate, bool):
             raise InvalidPredicateException(self)
-        if predicate is True:
+        if predicate:
             return exhaustive_interpret_tokens(self.if_body, stack[:-1], dictionary)
         if self.else_body:
             return exhaustive_interpret_tokens(self.else_body, stack[:-1], dictionary)
@@ -206,13 +207,13 @@ class VariableParserToken(ParserToken, DictionaryToken):
         super().__init__(debug_data)
 
         self.value: str = value
-        self.assigned_value: any = self.VarUnassigned
+        self.assigned_value: Any = self.VarUnassigned
 
     def debug_str(self) -> str:
         """A debug string is used for providing better error messages during both parsing and at runtime."""
         return f"variable with name \"{self.value}\" at line {self.debug_data}"
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the variable to place it in the dictionary, with Unassigned as its value.
 
@@ -226,7 +227,7 @@ class VariableParserToken(ParserToken, DictionaryToken):
             raise IdentifierPreviouslyDefinedException(self)
         return stack, {**dictionary, **{self.value: self.assigned_value}}
 
-    def visit(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def visit(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Visiting a variable retrieves its assigned value and places it on the stack.
         :param stack:
@@ -246,7 +247,7 @@ class ValueParserToken(ParserToken):
 
         self.value = value
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Values cannot be executed, only added to the dictionary when instantiating a function.
 
@@ -272,7 +273,7 @@ class IdentParserToken(ParserToken):
         """A debug string is used for providing better error messages during both parsing and at runtime."""
         return f"identifier \"{self.value}\" at line {self.debug_data}"
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the token to get the result.
         :param stack: The stack to use for executing the token.
@@ -298,7 +299,7 @@ class ReturnParserToken(ParserToken):
 
         self.count = count
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
 
         :param stack:
@@ -322,16 +323,16 @@ class FunctionParserToken(ParserToken, DictionaryToken):
      the statements in the body of the function.
     """
 
-    def __init__(self, debug_data: DebugData, name: str, parameters: List[ParserToken], body: List[ParserToken]):
+    def __init__(self, debug_data: DebugData, name: str, parameters: list[ParserToken], body: list[ParserToken]):
         super().__init__(debug_data)
 
         self.name: str = name
-        self.parameters: List[ParserToken] = parameters
-        self.body: List[ParserToken] = body
+        self.parameters: list[ParserToken] = parameters
+        self.body: list[ParserToken] = body
 
     def execute(self, stack: list, dictionary: dict):
         """
-        Setup the function by placing it in the dictionary.
+        Set up the function by placing it in the dictionary.
 
         :param stack: The stack to use for executing the token.
         :param dictionary: The dictionary to use for executing the token.
@@ -342,7 +343,7 @@ class FunctionParserToken(ParserToken, DictionaryToken):
         dictionary[self.name] = self
         return stack, dictionary
 
-    def visit(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def visit(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Set up the parameters and execute the function body.
 
@@ -354,7 +355,7 @@ class FunctionParserToken(ParserToken, DictionaryToken):
         new_stack = stripped_stack + exhaustive_interpret_tokens(self.body, stripped_stack, parameters)[0]
         return new_stack, dictionary
 
-    def setup_parameters(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def setup_parameters(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         def rec_setup_parameters(stack_: list, dictionary_: dict, parameters: list):
             if not parameters:
                 return stack_, dictionary_
@@ -380,28 +381,28 @@ class CopyParserToken(ParserToken):
     def __init__(self, debug_data: DebugData):
         super().__init__(debug_data)
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         return stack + stack[-1], dictionary
 
 
 class LambdaParserToken(ParserToken):
     """TODO: Lambdas."""
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         raise NotImplementedError("Lambdas not implemented yet.")
 
 
 class ArithmeticOperatorParserToken(ParserToken):
     """
     An arithmetic operator parser token represents an arithmetic operation. For example the addition operation. It holds
-    both the type of operation, as well as the values it will operate on.
+    both the type of operation, and the values it will operate on.
     """
 
     def __init__(self, debug_data: DebugData, value: str):
         super().__init__(debug_data)
         self.value = value
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the arithmetic operation.
 
@@ -425,8 +426,8 @@ class ArithmeticOperatorParserToken(ParserToken):
 
 class BooleanOperatorParserToken(ParserToken):
     """
-    An boolean operator parser token represents a boolean operation. For example the equality operation. It holds
-    both the type of operation, as well as the values it will operate on.
+    A boolean operator parser token represents a boolean operation. For example the equality operation. It holds
+    both the type of operation, and the values it will operate on.
     """
 
     def __init__(self, debug_data: DebugData, value: str):
@@ -434,7 +435,7 @@ class BooleanOperatorParserToken(ParserToken):
 
         self.value = value
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the boolean operation.
 
@@ -484,7 +485,7 @@ class DictionaryOperatorParserToken(ParserToken):
         self.value = value
         self.variable_name = variable_name
 
-    def execute(self, stack: list, dictionary: dict) -> Tuple[list, dict]:
+    def execute(self, stack: list, dictionary: dict) -> tuple[list, dict]:
         """
         Execute the dictionary operation.
 
