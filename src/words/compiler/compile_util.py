@@ -1,50 +1,50 @@
 from typing import Optional
 
 
-class M0Util:
+class _M0Util:
     @staticmethod
     def reg(reg: int):
         return f"r{reg}"
 
     @staticmethod
     def asm_instruction_load(dest_reg: int, immed32: int):
-        return f"ldr {M0Util.reg(dest_reg)}, ={immed32}\n"
+        return f"ldr {_M0Util.reg(dest_reg)}, ={immed32}\n"
 
     @staticmethod
     def asm_instruction_move(dest_reg: int, immed8: int):
-        return f"mov {M0Util.reg(dest_reg)}, #{immed8}\n"
+        return f"mov {_M0Util.reg(dest_reg)}, #{immed8}\n"
 
     @staticmethod
     def asm_instruction_move_reg(dest_reg: int, from_reg: int) -> str:
-        return f"mov {M0Util.reg(dest_reg)}, {M0Util.reg(from_reg)}\n"
+        return f"mov {_M0Util.reg(dest_reg)}, {_M0Util.reg(from_reg)}\n"
 
     @staticmethod
     def asm_instruction_move_into_pc(reg: int):
-        return f"mov pc, {M0Util.reg(reg)}\n"
+        return f"mov pc, {_M0Util.reg(reg)}\n"
 
     @staticmethod
     def asm_instruction_move_lr_into(reg: int):
-        return f"mov {M0Util.reg(reg)}, lr\n"
+        return f"mov {_M0Util.reg(reg)}, lr\n"
 
     @staticmethod
     def asm_instruction_cmp_immed(cmp_reg: int, immed8: int):
-        return f"cmp {M0Util.reg(cmp_reg)}, #{immed8}\n"
+        return f"cmp {_M0Util.reg(cmp_reg)}, #{immed8}\n"
 
     @staticmethod
     def asm_instruction_cmp_reg(cmp_reg: int, cmp_reg2: int):
-        return f"cmp {M0Util.reg(cmp_reg)}, {M0Util.reg(cmp_reg2)}\n"
+        return f"cmp {_M0Util.reg(cmp_reg)}, {_M0Util.reg(cmp_reg2)}\n"
 
     @staticmethod
     def asm_instruction_one_reg(inst: str, reg1: int):
-        return f"{inst} {M0Util.reg(reg1)}"
+        return f"{inst} {_M0Util.reg(reg1)}"
 
     @staticmethod
     def asm_instruction_two_reg(inst: str, reg1: int, reg2: int):
-        return f"{inst} {M0Util.reg(reg1)}, {M0Util.reg(reg2)}"
+        return f"{inst} {_M0Util.reg(reg1)}, {_M0Util.reg(reg2)}"
 
     @staticmethod
     def asm_instruction_list(inst: str, regs: list[int]):
-        regs_str = ", ".join([M0Util.reg(reg) for reg in regs])
+        regs_str = ", ".join([_M0Util.reg(reg) for reg in regs])
         return f"{inst} {{ {regs_str} }}\n"
 
     @staticmethod
@@ -54,7 +54,7 @@ class M0Util:
     @staticmethod
     def asm_push_regs_lr(regs: list[int]) -> str:
         output = ""
-        regs_str = ", ".join([M0Util.reg(reg) for reg in regs])
+        regs_str = ", ".join([_M0Util.reg(reg) for reg in regs])
         output += "push { lr }\n"
         output += f"push {{ {regs_str} }}\n"
 
@@ -66,9 +66,9 @@ class M0Util:
     def asm_push_value_stack(value: int) -> str:
         output = ""
         if value > 0x11111111:
-            output += M0Util.asm_instruction_load(0, value)
-        output += M0Util.asm_instruction_move(0, value)
-        output += M0Util.asm_instruction_list("push", [0])
+            output += _M0Util.asm_instruction_load(0, value)
+        output += _M0Util.asm_instruction_move(0, value)
+        output += _M0Util.asm_instruction_list("push", [0])
 
         return output
 
@@ -98,10 +98,10 @@ class M0Util:
             raise RuntimeError("Too many keyword arguments for asm arithmetic instruction.")
 
         if reg3 is not None:
-            return f"{inst}, {M0Util.reg(reg1)}, {M0Util.reg(reg2)}, {M0Util.reg(reg3)}"
+            return f"{inst}, {_M0Util.reg(reg1)}, {_M0Util.reg(reg2)}, {_M0Util.reg(reg3)}"
 
         immed = immed3 if immed3 is not None else immed8
-        return f"{inst}, {M0Util.reg(reg1)}, {M0Util.reg(reg2)}, #{immed}\n"
+        return f"{inst}, {_M0Util.reg(reg1)}, {_M0Util.reg(reg2)}, #{immed}\n"
 
     @staticmethod
     def reg_from_val(ident_val: str, used_regs: dict) -> int:
@@ -122,3 +122,5 @@ class M0Util:
         "-": "sub",
         "*": "mul",
     }
+
+m0 = _M0Util

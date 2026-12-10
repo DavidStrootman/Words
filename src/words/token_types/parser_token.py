@@ -31,6 +31,9 @@ class ParserToken(Debuggable, PrintableABC):
         """A debug string is used for providing better error messages during both parsing and at runtime."""
         return f"\"{self}\" at line {self.debug_data}"
 
+    def value(self):
+        raise NotImplementedError()
+
 
 class DictionaryToken(ABC):
     """A visitable token that is stored in the dictionary."""

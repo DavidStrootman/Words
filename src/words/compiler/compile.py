@@ -2,12 +2,12 @@ from pathlib import Path
 from typing import Callable, Dict, List, Iterator
 import uuid
 
-from words.compiler.compile_util import M0Util as m0
+from words.compiler.compile_util import m0
 from words.lexer.lex import Lexer
 from words.parser.parse import Parser
 from words.parser.program import Program
 from words.token_types.lexer_token import LexerToken
-from words.token_types.parser_token import ParserToken, VariableParserToken, FunctionParserToken, NumberParserToken, \
+from words.token_types.parser_token import ParserToken, FunctionParserToken, NumberParserToken, \
     IdentParserToken, MacroParserToken, BooleanOperatorParserToken, IfParserToken, ReturnParserToken, \
     ArithmeticOperatorParserToken, BooleanParserToken, WhileParserToken, CopyParserToken
 
@@ -251,7 +251,7 @@ class M0Compiler:
         :param token: The token to compile from.
         :return: The Compiled token
         """
-        if token.value is True:
+        if isinstance(token.value, bool) and token.value:
             return m0.asm_push_value_stack(1)
         return m0.asm_push_value_stack(0)
 

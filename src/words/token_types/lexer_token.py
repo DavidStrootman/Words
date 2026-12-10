@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Iterator, Type
+from typing import Iterator, Type, Any
 
 from words.exceptions.lexer_exceptions import UnexpectedTokenError, UnexpectedTokenTypeError, \
     IncorrectReturnCountError, InvalidTokenError, MissingTokenError, NoReturnTokenError
@@ -111,6 +111,9 @@ class LexerToken(Debuggable, PrintableABC):
             raise IncorrectReturnCountError(token)
         return int(token.content)
 
+    def content(self) -> Any:
+        raise NotImplementedError()
+
 
 class DelimLexerToken(LexerToken):
     """
@@ -179,7 +182,14 @@ class KeywordLexerToken(LexerToken):
     def parse(  # noqa: C901
             self,
             tokens: Iterator["LexerToken"],
-    ) -> WhileParserToken | IfParserToken | VariableParserToken | ValueParserToken | ReturnParserToken | FunctionParserToken | CopyParserToken:
+    ) -> (
+            WhileParserToken
+            | IfParserToken
+            | VariableParserToken
+            | ValueParserToken
+            | ReturnParserToken
+            | FunctionParserToken
+            | CopyParserToken):
         """
         Parse the lexer token into a parser token.
         :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
@@ -309,7 +319,7 @@ class LiteralLexerToken(LexerToken):
             return f"{int(self.content):,}"
         return super().debug_str()
 
-    def parse(self, tokens: Iterator["LexerToken"]) -> None | NumberParserToken | BooleanParserToken:
+    def parse(self, tokens: Iterator["LexerToken"]) -> NumberParserToken | BooleanParserToken:
         """
         Parse the lexer token into a parser token.
         :param tokens: The list of lexer tokens, which might be used during parsing of this token depending on its
@@ -327,6 +337,7 @@ class LiteralLexerToken(LexerToken):
             return NumberParserToken(self.debug_data, number)
         if self.value in [self.Types.TRUE, self.Types.FALSE]:
             return BooleanParserToken(self.debug_data, self.content)
+        raise NotImplementedError()
 
 
 class MacroLexerToken(LexerToken):
